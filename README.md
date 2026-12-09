@@ -2,9 +2,12 @@
 
 # clitint
 
-**Fast terminal text formatting for Python 3.13+, with no dependencies.**
+**Fast terminal text formatting for Python 3.12+, with no dependencies.**
 
-![Python](https://img.shields.io/badge/python-3.13%2B-blue)
+[![PyPI](https://img.shields.io/pypi/v/clitint)](https://pypi.org/project/clitint/)
+[![tests](https://github.com/CSynodinos/clitint/actions/workflows/tests.yml/badge.svg)](https://github.com/CSynodinos/clitint/actions/workflows/tests.yml)
+[![codecov](https://codecov.io/gh/CSynodinos/clitint/graph/badge.svg)](https://codecov.io/gh/CSynodinos/clitint)
+![Python](https://img.shields.io/badge/python-3.12%2B-blue)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 ![Typed](https://img.shields.io/badge/mypy-strict-informational)
 ![Licence](https://img.shields.io/badge/licence-MIT-lightgrey)

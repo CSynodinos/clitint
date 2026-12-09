@@ -7,7 +7,7 @@ name = "clitint"
 dynamic = ["version"]
 description = "Coloured terminal text with no dependencies, plain wherever it isn't read on a terminal."
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Christos Synodinos" }]
@@ -19,6 +19,7 @@ classifiers = [
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Topic :: Terminals",
@@ -33,7 +34,7 @@ Issues = "https://github.com/CSynodinos/clitint/issues"
 Changelog = "https://csynodinos.github.io/clitint/changelog/"
 
 [project.optional-dependencies]
-dev = ["pytest", "mypy", "build", "twine"]
+dev = ["pytest", "pytest-cov", "mypy", "pyright", "build", "twine"]
 # The site (mkdocs.yml): pip install -e ".[docs]", then mkdocs serve.
 docs = ["mkdocs-material>=9.5,<10"]
 
@@ -48,3 +49,21 @@ clitint = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.coverage.run]
+# python -m pytest --cov: what the suite runs of clitint, its branches too.
+source = ["clitint"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+]
+
+[tool.pyright]
+# The CI runs pyright clitint, in the standard mode: mypy --strict is the strict check (pyright's strict mode
+# asks for no uppercase module state and no isinstance on a typed argument, which the module does on purpose).
+pythonVersion = "3.12"

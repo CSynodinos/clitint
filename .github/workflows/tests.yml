@@ -1,0 +1,65 @@
+# The test workflow (2026-12-09, as kremy's: ../kremy-cli/.github/workflows/tests.yml).
+#
+# What it runs, on 3.12, 3.13 and 3.14, on Linux and Windows (the suite; the rest on Linux):
+#   - the suite (tests/): on Windows it is the first real run of the console code (`_win32_console_ready`), which
+#     had only been tried with a stand-in kernel32;
+#   - the coverage of clitint by the suite, measured on Linux and 3.14 only and sent to Codecov (the README's badge);
+#   - mypy --strict and pyright on clitint, and the build and its twine check (as publish.sh does before an
+#     upload), on Linux only: none differs on Windows.
+# Windows blocks a merge like Linux does.
+name: tests
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+
+      - name: Suite
+        if: matrix.os != 'ubuntu-latest' || matrix.python-version != '3.14'
+        run: python -m pytest -q tests
+
+      - name: Suite, with its coverage
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
+        run: python -m pytest -q tests --cov --cov-report=term --cov-report=xml
+
+      - name: Send the coverage to Codecov
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
+        uses: codecov/codecov-action@v5
+        with:
+          files: coverage.xml
+          token: ${{ secrets.CODECOV_TOKEN }}
+          fail_ci_if_error: false
+
+      - name: mypy
+        if: matrix.os == 'ubuntu-latest'
+        run: python -m mypy --strict clitint
+
+      - name: pyright
+        if: matrix.os == 'ubuntu-latest'
+        run: pyright clitint
+
+      - name: Build and twine check
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          python -m build
+          python -m twine check --strict dist/*
