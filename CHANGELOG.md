@@ -6,6 +6,20 @@ the API; such changes are listed under **Changed** and marked **breaking**).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-09
+
+### Added
+
+- **Python 3.12 support.** Nothing in the code needed 3.13; only `requires-python` said so. enforced's `colour`
+  extra installs clitint, and on 3.12 pip refused it.
+- **CI**: the tests on Python 3.12, 3.13 and 3.14, on Linux and Windows (the first run of the Windows console code
+  on a real console), `mypy --strict` and pyright on the package, the build and its twine check, and the
+  coverage sent to Codecov.
+
+### Changed
+
+- `requires-python` is `>=3.12` (it was `>=3.13`).
+
 ## [0.1.6] - 2026-11-27
 
 ### Added
@@ -93,7 +107,8 @@ The first release. Requires Python 3.13 or later; no dependencies.
 - `add_off_switch(name)`: a library's own off variable.
 - `escapes(*specs)` for the raw sequences, and `strip_colours(text)`.
 
-[Unreleased]: https://github.com/CSynodinos/clitint/compare/v0.1.6...HEAD
+[Unreleased]: https://github.com/CSynodinos/clitint/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/CSynodinos/clitint/compare/v0.1.6...v0.2.0
 [0.1.6]: https://github.com/CSynodinos/clitint/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/CSynodinos/clitint/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/CSynodinos/clitint/compare/v0.1.3...v0.1.4

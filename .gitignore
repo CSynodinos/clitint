@@ -18,5 +18,9 @@ CLAUDE.md
 # what the benchmark's --report and the fuzz's --dump are pointed at
 out/
 
+# what pytest --cov writes
+coverage.xml
+.coverage
+
 # the site mkdocs builds (mkdocs.yml)
 site/
