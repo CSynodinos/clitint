@@ -202,6 +202,9 @@ def _streams(monkeypatch, out: bool, err: bool) -> None:
     monkeypatch.delenv("TERM", raising = False)
     monkeypatch.setattr(sys, "stdout", _Stream(out))
     monkeypatch.setattr(sys, "stderr", _Stream(err))
+    #* Windows: the console is asked once whether it shows escape sequences, and a CI runner has none. These tests
+    #* are about the streams, so the console says yes (the Windows tests below set it as they need).
+    monkeypatch.setattr(tint, "_CONSOLE_SHOWS_ESCAPES", True)
 
 
 @pytest.mark.parametrize("out, err, expected", [
@@ -576,8 +579,8 @@ def test_a_console_that_reads_them_already_is_left_alone():
 def test_a_console_that_refuses_or_no_console_at_all_means_plain_text(monkeypatch):
     assert tint._win32_sequences_compat_api(_Kernel32({-11: 0x3, -12: 0x3}, refuses = True)) is False
     assert tint._win32_sequences_compat_api(_Kernel32({-11: None, -12: None})) is False
-    monkeypatch.setattr(tint, "_CONSOLE_SHOWS_ESCAPES", False)                # such a console, found earlier
     _streams(monkeypatch, True, True)
+    monkeypatch.setattr(tint, "_CONSOLE_SHOWS_ESCAPES", False)                # such a console, found earlier
     monkeypatch.setattr(tint, "_std_streams", (None, None, False))
     assert clitint.colours_on() is False                        # terminals, but the sequences would show as text
     monkeypatch.setenv("FORCE_COLOR", "1")
@@ -590,6 +593,8 @@ def test_elsewhere_the_console_is_never_asked():
 
 def test_importing_loads_neither_typing_nor_re():
     #* They were 3.4 ms of a 4.1 ms start (2026-11-15): annotations are text, re comes with strip_colours.
-    code = "import sys; import clitint; print(sorted(m for m in ('typing', 're') if m in sys.modules))"
+    #* What importing clitint adds, not what is loaded: on Windows the interpreter's own start loads `re`.
+    code = ("import sys; before = set(sys.modules); import clitint\n"
+            "print(sorted(m for m in ('typing', 're') if m in sys.modules and m not in before))")
     done = subprocess.run([sys.executable, "-I", "-c", code], capture_output = True, text = True)
     assert done.stdout.strip() == "[]", done.stdout + done.stderr
